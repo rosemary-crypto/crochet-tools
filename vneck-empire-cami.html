@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Neck Empire Cami — Custom Crochet Pattern Calculator</title>
+  <style>
+    :root {
+      --bg: #191919;
+      --surface: #222222;
+      --surface-alt: #2a2a2a;
+      --border: #363636;
+      --text: #ebebeb;
+      --muted: #9e9e9e;
+      --accent: #e5c39c;
+      --accent-soft: rgba(229, 195, 156, 0.14);
+      --ok: #7cc994;
+      --warn: #e6b86a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+      font-size: 14.5px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      border-color: var(--accent);
+      background: #303030;
+    }
+    button.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .input-row:last-child { margin-bottom: 0; }
+    label {
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    label small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: right;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+    }
+    .counter-pill button {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-item.done .step-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .val {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+    }
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin: 10px 0;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--accent);
+      color: #191919;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>V-Neck Empire Cami</h1>
+        <div class="subtitle">1.0 mm Off-White Yarn • JAYG 5-Petal Floral Cups + Vertical Ribbed Peplum Waistband</div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="copyMarkdown()">Copy Markdown</button>
+        <button onclick="resetProgress()">Reset Checks</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Body Measurements (cm)</h2>
+        <div class="input-row">
+          <label>Full Bust <small>Target cup span (~46% per cup with overlap)</small></label>
+          <input type="number" id="mBust" value="96" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Underbust <small>Empire seam circumference (negative ease applied)</small></label>
+          <input type="number" id="mUnderbust" value="83" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Natural Waist <small>Fitted torso contour</small></label>
+          <input type="number" id="mWaist" value="84" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>High / Full Hips <small>Peplum flare target</small></label>
+          <input type="number" id="mHips" value="99" step="0.5" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1.0 mm Swatch Inputs</h2>
+        <div class="input-row">
+          <label>Flower Motif Width (cm) <small>Center-to-center spacing in JAYG mesh (~ring size)</small></label>
+          <input type="number" id="gFlowerW" value="2.1" step="0.1" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Flower Row Height (cm) <small>Vertical rise per motif row</small></label>
+          <input type="number" id="gFlowerH" value="1.8" step="0.1" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Ribbing Sts / 10 cm <small>Vertical BLO sl st or BLO hdc along bodice height</small></label>
+          <input type="number" id="gRibSts" value="34" step="1" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Ribbing Rows / 10 cm <small>Stretched lightly around underbust</small></label>
+          <input type="number" id="gRibRows" value="36" step="1" oninput="recalc()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="stat">
+        <div class="stat-label">Motifs / Cup Base</div>
+        <div class="stat-val" id="statCupBase">10</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Cup Triangle Rows</div>
+        <div class="stat-val" id="statCupRows">10</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Total Flowers (2 Cups)</div>
+        <div class="stat-val" id="statTotalFlowers">110</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Waistband Rows</div>
+        <div class="stat-val" id="statRibRows">276</div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 1: Miniature Floral Swatch & Hook Check (1.25–1.5 mm Hook)</h3>
+        <span class="counter-pill" id="progText">0 / 16 done</span>
+      </div>
+      <div class="note">
+        <strong>Motif Formula (US Terms):</strong> Center Ring: Ch 5, sl st in 1st ch. Petal: <code>(ch 3, 3 dc, ch 3, sl st)</code> in ring. Stem between flowers: <code>ch 12, sl st in 6th ch from hook</code> (leaves 6-ch stem). Turning edge petal: <code>ch 3, 4 dc</code> in ring.
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c1" onchange="saveState()" />
+        <div class="step-text"><strong>Make 3-Row Floral Swatch:</strong> Work a small 1 → 2 → 3 flower JAYG triangle in 1.0 mm off-white yarn with a <strong>1.5 mm</strong> (or 1.25 mm) steel/ergonomic hook so each flower matches your ring diameter (~2.0–2.2 cm).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c2" onchange="saveState()" />
+        <div class="step-text"><strong>Measure & Update Above:</strong> Measure center-to-center horizontal distance between two joined motifs (<span class="val" id="outFlowerW">2.1</span> cm) and vertical height per row (<span class="val" id="outFlowerH">1.8</span> cm).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c3" onchange="saveState()" />
+        <div class="step-text"><strong>Make Vertical Ribbing Swatch:</strong> Work 40 fsc, then BLO sl st (or BLO hdc for lighter drape) for 40 rows. Measure 10 × 10 cm stretched lightly sideways (<span class="val" id="outRibSts">34</span> sts × <span class="val" id="outRibRows">36</span> rows).</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 2: Left & Right Floral Triangle Bust Cups (Make 2)</h3>
+        <div class="counter-pill">
+          <span>Cup Row:</span>
+          <button onclick="adjCounter('cup', -1)">−</button>
+          <strong id="cntCup">0</strong> / <span id="cntCupMax">10</span>
+          <button onclick="adjCounter('cup', 1)">+</button>
+        </div>
+      </div>
+      <div class="note">
+        Worked <strong>top-down from the strap tip</strong> using your video's exact increasing triangle construction so the scalloped flower peaks naturally frame the V-neck and outer underarm edges!
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c4" onchange="saveState()" />
+        <div class="step-text"><strong>Row 1 (Apex Flower):</strong> Ch 5, sl st in 1st ch. Work 4 full petals <code>(ch 3, 3 dc, ch 3, sl st)</code>, then 5th turning petal <code>(ch 3, 4 dc)</code>. (1 flower)</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c5" onchange="saveState()" />
+        <div class="step-text"><strong>Rows 2 to <span class="val" id="outCupRows1">10</span> (Triangle Body):</strong> Follow the JAYG triangle increase pattern—adding 1 motif per row—until your bottom base row has <span class="val" id="outCupBase">10</span> flowers (<span class="val" id="outCupSpanCm">21.0</span> cm wide × <span class="val" id="outCupHeightCm">18.0</span> cm tall, <span class="val" id="outCupTotalFlowers">55</span> flowers per cup).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c6" onchange="saveState()" />
+        <div class="step-text"><strong>Cup Base Straightening Edge:</strong> Attach yarn at outer lower corner of the cup base; work a leveling mesh row of <code>*sc in petal peak, ch <span class="val" id="outBridgeCh">5</span>*</code> across the <span class="val" id="outCupBase2">10</span> bottom flowers so you have <span class="val" id="outCupEdgeSts">65</span> even foundation stitches along the empire line. Fasten off.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c7" onchange="saveState()" />
+        <div class="step-text"><strong>Second Cup & Center Join:</strong> Repeat Steps 4–6 for the second cup. Join the inner bottom corner petals of Left and Right cups together at Center Front (overlapping by 1 petal if you want a slightly higher plunge).</div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 3: Vertical Ribbed Empire Bodice & Peplum Flare</h3>
+        <div class="counter-pill">
+          <span>Rib Row:</span>
+          <button onclick="adjCounter('rib', -1)">−</button>
+          <strong id="cntRib">0</strong> / <span id="cntRibMax">276</span>
+          <button onclick="adjCounter('rib', 1)">+</button>
+        </div>
+      </div>
+      <div class="note">
+        Worked sideways in vertical ribs (top = empire underbust edge; bottom = peplum hip hem) using short rows for the flared peplum ruffle shown in the sketch.
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c8" onchange="saveState()" />
+        <div class="step-text"><strong>Foundation Edge (22 cm Torso Length):</strong> Work <span class="val" id="outRibStsTotal">75</span> fsc (~22 cm from empire underbust down to upper hip). Ch 1, turn.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c9" onchange="saveState()" />
+        <div class="step-text"><strong>Row 1 (Full Rib):</strong> BLO sl st (or BLO hdc) in all <span class="val" id="outRibStsTotal2">75</span> sts to empire edge. Ch 1, turn.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c10" onchange="saveState()" />
+        <div class="step-text"><strong>Row 2 (Peplum Flare Short Row):</strong> BLO stitch in first <span class="val" id="outPeplumSts">27</span> sts (~8 cm bottom peplum section), turn.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c11" onchange="saveState()" />
+        <div class="step-text"><strong>Row 3 (Peplum Return):</strong> Ch 1, BLO stitch in <span class="val" id="outPeplumSts2">27</span> sts back to bottom hem. Ch 1, turn.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c12" onchange="saveState()" />
+        <div class="step-text"><strong>Rows 4–5 (Full Rows):</strong> Work 2 full rows across all <span class="val" id="outRibStsTotal3">75</span> sts (up to empire edge and back down to hem).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c13" onchange="saveState()" />
+        <div class="step-text"><strong>Repeat Rows 2–5:</strong> Work <span class="val" id="outRibTotalRows">276</span> total rows (<span class="val" id="outRibRidges">138</span> ridges) until the empire top edge measures <span class="val" id="outUnderbustTarget">76.5</span> cm unstretched (fits 83 cm underbust with ~8% snug negative ease, while the short-row peplum flares to ~104 cm over your 99 cm hips). Seam Center Back.</div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 4: Assembly, Spaghetti Straps & Picot Trim</h3>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c14" onchange="saveState()" />
+        <div class="step-text"><strong>Attach Floral Cups to Empire Waistband:</strong> Pin joined floral cups across the front <span class="val" id="outFrontSpan">38.3</span> cm of the ribbed bodice and whipstitch/sl st the straightened cup bases neatly to the top edge.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c15" onchange="saveState()" />
+        <div class="step-text"><strong>Back Upper Band & Spaghetti Straps:</strong> Work 1 round of sc + delicate picot edge <code>(sc 3, ch 3, sl st in 3rd ch)</code> across the exposed back empire edge. Attach yarn at each cup apex, work a sturdy Romanian cord or <code>fsc</code> strap of <span class="val" id="outStrapLen">34</span> cm (<span class="val" id="outStrapSts">116</span> sts), and tack to back empire edge (~9 cm out from Center Back).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="c16" onchange="saveState()" />
+        <div class="step-text"><strong>Block & Steam:</strong> Pin the miniature floral cups flat on a blocking mat to open the 5-petal lace mesh and let the peplum flare drape softly.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied updated Markdown!</div>
+
+  <script>
+    const STORAGE_KEY = 'crochet_vneck_empire_cami_v1';
+    let counters = { cup: 0, rib: 0 };
+
+    function val(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function setTxt(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function recalc() {
+      const bust = val('mBust') || 96;
+      const underbust = val('mUnderbust') || 83;
+      const hips = val('mHips') || 99;
+      const fw = Math.max(0.8, val('gFlowerW') || 2.1);
+      const fh = Math.max(0.8, val('gFlowerH') || 1.8);
+      const ribSts10 = Math.max(10, val('gRibSts') || 34);
+      const ribRows10 = Math.max(10, val('gRibRows') || 36);
+
+      // Each cup covers ~44% of bust circumference (with slight center overlap & side ease)
+      const targetCupWidth = bust * 0.22; // ~21.1 cm per cup
+      const cupBaseMotifs = Math.max(5, Math.round(targetCupWidth / fw));
+      const cupRows = cupBaseMotifs; // equilateral JAYG triangle
+      const flowersPerCup = (cupBaseMotifs * (cupBaseMotifs + 1)) / 2;
+      const cupSpanCm = (cupBaseMotifs * fw).toFixed(1);
+      const cupHeightCm = (cupRows * fh).toFixed(1);
+      const bridgeCh = Math.max(4, Math.round(fw * 2.5));
+      const cupEdgeSts = cupBaseMotifs * (bridgeCh + 1);
+
+      // Ribbed empire bodice: ~8% negative ease on underbust
+      const underbustTarget = +(underbust * 0.92).toFixed(1);
+      const ribStsTotal = Math.round((ribSts10 / 10) * 22); // 22 cm bodice height
+      const peplumSts = Math.round((ribSts10 / 10) * 8);   // 8 cm peplum flare
+      const rawRibRows = Math.round((ribRows10 / 10) * underbustTarget);
+      const ribTotalRows = Math.round(rawRibRows / 4) * 4; // multiple of 4 for 4-row repeat
+      const ribRidges = ribTotalRows / 2;
+
+      const strapLen = Math.round(bust * 0.35);
+      const strapSts = Math.round((ribSts10 / 10) * strapLen);
+
+      setTxt('statCupBase', cupBaseMotifs);
+      setTxt('statCupRows', cupRows);
+      setTxt('statTotalFlowers', flowersPerCup * 2);
+      setTxt('statRibRows', ribTotalRows);
+
+      setTxt('outFlowerW', fw.toFixed(1));
+      setTxt('outFlowerH', fh.toFixed(1));
+      setTxt('outRibSts', ribSts10);
+      setTxt('outRibRows', ribRows10);
+
+      setTxt('outCupRows1', cupRows);
+      setTxt('outCupBase', cupBaseMotifs);
+      setTxt('outCupBase2', cupBaseMotifs);
+      setTxt('outCupSpanCm', cupSpanCm);
+      setTxt('outCupHeightCm', cupHeightCm);
+      setTxt('outCupTotalFlowers', flowersPerCup);
+      setTxt('outBridgeCh', bridgeCh);
+      setTxt('outCupEdgeSts', cupEdgeSts);
+      setTxt('cntCupMax', cupRows);
+
+      setTxt('outRibStsTotal', ribStsTotal);
+      setTxt('outRibStsTotal2', ribStsTotal);
+      setTxt('outRibStsTotal3', ribStsTotal);
+      setTxt('outPeplumSts', peplumSts);
+      setTxt('outPeplumSts2', peplumSts);
+      setTxt('outRibTotalRows', ribTotalRows);
+      setTxt('outRibRidges', ribRidges);
+      setTxt('cntRibMax', ribTotalRows);
+      setTxt('outUnderbustTarget', underbustTarget);
+      setTxt('outFrontSpan', (underbustTarget / 2).toFixed(1));
+      setTxt('outStrapLen', strapLen);
+      setTxt('outStrapSts', strapSts);
+
+      saveState();
+    }
+
+    function adjCounter(key, delta) {
+      counters[key] = Math.max(0, (counters[key] || 0) + delta);
+      setTxt(key === 'cup' ? 'cntCup' : 'cntRib', counters[key]);
+      saveState();
+    }
+
+    function updateCheckUI() {
+      const boxes = document.querySelectorAll('.step-item input[type="checkbox"]');
+      let done = 0;
+      boxes.forEach(cb => {
+        const row = cb.closest('.step-item');
+        if (cb.checked) {
+          done++;
+          row.classList.add('done');
+        } else {
+          row.classList.remove('done');
+        }
+      });
+      setTxt('progText', `${done} / ${boxes.length} done`);
+    }
+
+    function saveState() {
+      updateCheckUI();
+      const inputs = {};
+      ['mBust','mUnderbust','mWaist','mHips','gFlowerW','gFlowerH','gRibSts','gRibRows'].forEach(id => {
+        inputs[id] = document.getElementById(id).value;
+      });
+      const checks = {};
+      document.querySelectorAll('.step-item input[type="checkbox"]').forEach(cb => {
+        checks[cb.id] = cb.checked;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputs, checks, counters }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.inputs) {
+          Object.entries(data.inputs).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+          });
+        }
+        if (data.checks) {
+          Object.entries(data.checks).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.checked = v;
+          });
+        }
+        if (data.counters) {
+          counters = data.counters;
+          setTxt('cntCup', counters.cup || 0);
+          setTxt('cntRib', counters.rib || 0);
+        }
+      } catch (e) {}
+    }
+
+    function resetProgress() {
+      document.querySelectorAll('.step-item input[type="checkbox"]').forEach(cb => cb.checked = false);
+      counters = { cup: 0, rib: 0 };
+      setTxt('cntCup', 0);
+      setTxt('cntRib', 0);
+      saveState();
+    }
+
+    function copyMarkdown() {
+      const lines = ['# V-Neck Empire Cami (1.0 mm Off-White Yarn)', ''];
+      document.querySelectorAll('.section').forEach(sec => {
+        const title = sec.querySelector('h3').textContent.trim();
+        lines.push(`## ${title}`);
+        sec.querySelectorAll('.step-item').forEach(item => {
+          const checked = item.querySelector('input').checked ? 'x' : ' ';
+          const text = item.querySelector('.step-text').textContent.replace(/\s+/g, ' ').trim();
+          lines.push(`- [${checked}] ${text}`);
+        });
+        lines.push('');
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+      });
+    }
+
+    loadState();
+    recalc();
+  </script>
+</body>
+</html>

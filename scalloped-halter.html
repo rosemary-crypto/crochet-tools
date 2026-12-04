@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scalloped Crop Halter — Custom Crochet Pattern Calculator</title>
+  <style>
+    :root {
+      --bg: #191919;
+      --surface: #222222;
+      --surface-alt: #2a2a2a;
+      --border: #363636;
+      --text: #ebebeb;
+      --muted: #9e9e9e;
+      --accent: #d8c2a6;
+      --accent-soft: rgba(216, 194, 166, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.55;
+      font-size: 14.5px;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      border-color: var(--accent);
+      background: #303030;
+    }
+    button.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 92px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .input-row:last-child { margin-bottom: 0; }
+    label {
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    label small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: right;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .section-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+    }
+    .counter-pill button {
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-item.done .step-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .val {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92em;
+    }
+    .note {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      margin: 10px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--accent);
+      font-weight: 600;
+      background: var(--bg);
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--accent);
+      color: #191919;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Scalloped Crop Halter</h1>
+        <div class="subtitle">1.0 mm Off-White Yarn • JAYG Miniature Floral Mesh + Picot Halter Collar</div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="copyMarkdown()">Copy Markdown</button>
+        <button onclick="resetProgress()">Reset Checks</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Body Measurements (cm)</h2>
+        <div class="input-row">
+          <label>Full Bust <small>Widest chest span across front & back</small></label>
+          <input type="number" id="mBust" value="96" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Underbust <small>Ribcage contour below bust</small></label>
+          <input type="number" id="mUnderbust" value="83" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Natural Waist <small>Scalloped crop hem target</small></label>
+          <input type="number" id="mWaist" value="84" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Neck Collar Band (cm) <small>Mock-neck choker band circumference</small></label>
+          <input type="number" id="mNeck" value="37" step="0.5" oninput="recalc()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1.0 mm Floral Swatch Inputs</h2>
+        <div class="input-row">
+          <label>Flower Motif Width (cm) <small>Center-to-center spacing in JAYG mesh (~ring size)</small></label>
+          <input type="number" id="gFlowerW" value="2.1" step="0.1" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Flower Row Height (cm) <small>Vertical rise per motif row</small></label>
+          <input type="number" id="gFlowerH" value="1.8" step="0.1" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Front Neck Width (cm) <small>Top halter neckline span at collar</small></label>
+          <input type="number" id="mNeckFront" value="14" step="0.5" oninput="recalc()" />
+        </div>
+        <div class="input-row">
+          <label>Torso Drop Below Bust (cm) <small>Underarm down to scalloped crop hem</small></label>
+          <input type="number" id="mTorsoDrop" value="16" step="0.5" oninput="recalc()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div class="stat">
+        <div class="stat-label">Neckline Motifs</div>
+        <div class="stat-val" id="statNeckMotifs">7</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Bustline Motifs (Front)</div>
+        <div class="stat-val" id="statBustMotifs">22</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Waist Hem Motifs</div>
+        <div class="stat-val" id="statWaistMotifs">20</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Est. Total Flowers</div>
+        <div class="stat-val" id="statTotalFlowers">382</div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 1: Miniature Floral Swatch & Motif Reference</h3>
+        <span class="counter-pill" id="progText">0 / 13 done</span>
+      </div>
+      <div class="note">
+        <strong>Motif Construction (US Terms, 1.25–1.5 mm Hook):</strong> Center Ring: Ch 5, sl st in 1st ch. Petal: <code>(ch 3, 3 dc, ch 3, sl st)</code> in ring. Stem between motifs: <code>ch 12, sl st in 6th ch from hook</code> (leaving 6-ch stem). Row-turn edge petal: <code>ch 3, 4 dc</code> in ring.
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h1" onchange="saveState()" />
+        <div class="step-text"><strong>Make 3-Row Swatch:</strong> Work a small 1 → 2 → 3 motif triangle in 1.0 mm off-white yarn so each 5-petal motif matches your finger ring scale (~<span class="val" id="outFw1">2.1</span> cm wide × <span class="val" id="outFh1">1.8</span> cm tall).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h2" onchange="saveState()" />
+        <div class="step-text"><strong>Verify Gauge Inputs Above:</strong> Adjust <em>Flower Motif Width</em> and <em>Flower Row Height</em> above if your swatch differs; all row counts below update immediately.</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 2: Front Halter Panel (Top-Down Trapezoid Expansion)</h3>
+        <div class="counter-pill">
+          <span>Front Row:</span>
+          <button onclick="adjCounter('front', -1)">−</button>
+          <strong id="cntFront">0</strong> / <span id="cntFrontMax">24</span>
+          <button onclick="adjCounter('front', 1)">+</button>
+        </div>
+      </div>
+      <div class="note">
+        Working <strong>top-down</strong> from the halter neckline uses your video's exact <strong>+1 motif per row</strong> bias increase so the diagonal armhole edges angle smoothly from neck to underarm!
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h3" onchange="saveState()" />
+        <div class="step-text"><strong>Row 1 (Halter Neckline Base):</strong> Work a horizontal strip of <span class="val" id="outNeckMotifs">7</span> joined flowers (<span class="val" id="outNeckCm">14.7</span> cm wide), ending with <code>(ch 3, 4 dc)</code> on the 7th motif so you are positioned to turn for Row 2.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h4" onchange="saveState()" />
+        <div class="step-text"><strong>Rows 2 to <span class="val" id="outBibRows">16</span> (Halter Bib Increase):</strong> Follow the video's Row-Start, Middle, and Row-End motif joins—gaining <strong>+1 flower per row</strong>—until the panel reaches your full bustline width of <span class="val" id="outBustMotifs">22</span> flowers (<span class="val" id="outBustCm">46.2</span> cm front bust span; <span class="val" id="outBibHeightCm">27.0</span> cm drop from collar).</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h5" onchange="saveState()" />
+        <div class="step-text"><strong>Rows <span class="val" id="outTorsoStart">17</span> to <span class="val" id="outFrontTotalRows">24</span> (Lower Bust-to-Waist Taper):</strong> Work straight/gently tapered rows from <span class="val" id="outBustMotifs2">22</span> flowers down to <span class="val" id="outWaistMotifs">20</span> flowers (<span class="val" id="outWaistCm">42.0</span> cm front waist span) over <span class="val" id="outTorsoRows">9</span> rows (~<span class="val" id="outTorsoCm">16.2</span> cm). Leave the bottom row's free petals unjoined for the natural scalloped lace hem.</div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Front Section</th>
+            <th>Row Range</th>
+            <th>Motifs / Row</th>
+            <th>Approx. Span</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Halter Neckline</td>
+            <td>Row 1</td>
+            <td><span class="val" id="tblNeckM">7</span></td>
+            <td><span class="val" id="tblNeckCm">14.7</span> cm</td>
+          </tr>
+          <tr>
+            <td>Diagonal Armhole Expansion (+1/row)</td>
+            <td>Rows 2 – <span id="tblBibEnd">16</span></td>
+            <td><span id="tblBibRange">8 → 22</span></td>
+            <td><span id="tblBibSpan">16.8 → 46.2</span> cm</td>
+          </tr>
+          <tr>
+            <td>Lower Torso to Scalloped Hem</td>
+            <td>Rows <span id="tblTorsoStart">17</span> – <span id="tblTorsoEnd">24</span></td>
+            <td><span id="tblTorsoRange">22 → 20</span></td>
+            <td><span id="tblTorsoSpan">46.2 → 42.0</span> cm</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 3: Open-Back Lower Torso Panel & Side Joins</h3>
+        <div class="counter-pill">
+          <span>Back Row:</span>
+          <button onclick="adjCounter('back', -1)">−</button>
+          <strong id="cntBack">0</strong> / <span id="cntBackMax">9</span>
+          <button onclick="adjCounter('back', 1)">+</button>
+        </div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h6" onchange="saveState()" />
+        <div class="step-text"><strong>Back Lower Band (<span class="val" id="outTorsoRows2">9</span> Rows):</strong> Work a matching lower torso floral mesh panel starting at <span class="val" id="outBackBustM">21</span> flowers across the upper back and tapering slightly to <span class="val" id="outBackWaistM">19</span> flowers at the scalloped hem (<span class="val" id="outBackWaistCm">39.9</span> cm), matching the exact row height of your front lower torso.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h7" onchange="saveState()" />
+        <div class="step-text"><strong>Join Side Seams (JAYG or Whipstitch):</strong> Align the side petals of the Front and Back lower torso panels from the underarm down to the scalloped hem and join petal-to-petal with <code>(ch 3, sl st, ch 3)</code> bridges so the side seams disappear into the lace mesh.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h8" onchange="saveState()" />
+        <div class="step-text"><strong>Back Upper Edge Trim:</strong> Work 1 row of delicate picot scallops <code>*sc in petal, ch 3, sl st in 3rd ch, ch 4*</code> across the straight upper back edge for a clean open-back finish.</div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="section">
+      <div class="section-header">
+        <h3>Step 4: Picot Halter Collar & Armhole Edging</h3>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h9" onchange="saveState()" />
+        <div class="step-text"><strong>Halter Neckband Collar (<span class="val" id="outNeckBandCm">37.0</span> cm):</strong> Work a single-row strip of <span class="val" id="outCollarMotifs">18</span> joined flower motifs (~<span class="val" id="outCollarCm">37.8</span> cm). Center the front <span class="val" id="outNeckMotifs2">7</span> motifs of the collar onto Row 1 of your Front Halter Panel and join petal-to-petal.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h10" onchange="saveState()" />
+        <div class="step-text"><strong>Collar Picot Border & Back Closure:</strong> Work 1 round of <code>sc</code> evenly around the top and bottom edges of the flower collar, adding a picot <code>(ch 3, sl st in 3rd ch)</code> every 3rd stitch. Add 2 small button loops (<code>ch 7, sl st</code>) on the right back collar end and sew 2 tiny pearl/fabric buttons on the left end.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h11" onchange="saveState()" />
+        <div class="step-text"><strong>Diagonal Armhole Edging:</strong> Attach yarn at the underarm side seam, work an even stabilizing mesh <code>*sc in outer petal peak, ch 4*</code> up the diagonal halter edge to the collar, and return with a dainty picot trim. Repeat on the opposite armhole.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h12" onchange="saveState()" />
+        <div class="step-text"><strong>Scalloped Hem Reinforcement:</strong> Work 1 round of <code>(sc, hdc, 3 dc, hdc, sc)</code> inside each bottom-edge flower petal peak around the entire waist hem to accentuate the scalloped silhouette shown in the sketch.</div>
+      </div>
+      <div class="step-item">
+        <input type="checkbox" id="h13" onchange="saveState()" />
+        <div class="step-text"><strong>Wet-Block to Measurements:</strong> Pin the halter flat on a blocking mat to your exact bust (<span class="val" id="outBustFull">96</span> cm) and waist (<span class="val" id="outWaistFull">84</span> cm) dimensions and let dry completely.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied updated Markdown!</div>
+
+  <script>
+    const STORAGE_KEY = 'crochet_scalloped_halter_v1';
+    let counters = { front: 0, back: 0 };
+
+    function val(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function setTxt(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function recalc() {
+      const bust = val('mBust') || 96;
+      const waist = val('mWaist') || 84;
+      const neck = val('mNeck') || 37;
+      const neckFront = val('mNeckFront') || 14;
+      const torsoDrop = val('mTorsoDrop') || 16;
+      const fw = Math.max(0.8, val('gFlowerW') || 2.1);
+      const fh = Math.max(0.8, val('gFlowerH') || 1.8);
+
+      // Front panel widths (half of circumference with slight negative ease for lace stretch)
+      const frontBustSpan = bust * 0.48; // ~46.1 cm
+      const frontWaistSpan = waist * 0.49; // ~41.2 cm
+
+      const neckMotifs = Math.max(4, Math.round(neckFront / fw));
+      const bustMotifs = Math.max(neckMotifs + 4, Math.round(frontBustSpan / fw));
+      const waistMotifs = Math.max(8, Math.round(frontWaistSpan / fw));
+
+      // Bib rows: +1 motif per row from neckMotifs to bustMotifs
+      const bibRows = (bustMotifs - neckMotifs) + 1;
+      const torsoRows = Math.max(4, Math.round(torsoDrop / fh));
+      const frontTotalRows = bibRows + torsoRows;
+
+      // Back lower panel
+      const backBustM = Math.max(8, Math.round((bust * 0.46) / fw));
+      const backWaistM = Math.max(8, Math.round((waist * 0.47) / fw));
+
+      // Collar
+      const collarMotifs = Math.max(10, Math.round(neck / fw));
+
+      // Total motif estimate
+      let bibSum = 0;
+      for (let m = neckMotifs; m <= bustMotifs; m++) bibSum += m;
+      const frontTorsoSum = Math.round(((bustMotifs + waistMotifs) / 2) * torsoRows);
+      const backTorsoSum = Math.round(((backBustM + backWaistM) / 2) * torsoRows);
+      const totalFlowers = bibSum + frontTorsoSum + backTorsoSum + collarMotifs;
+
+      setTxt('statNeckMotifs', neckMotifs);
+      setTxt('statBustMotifs', bustMotifs);
+      setTxt('statWaistMotifs', waistMotifs);
+      setTxt('statTotalFlowers', totalFlowers);
+
+      setTxt('outFw1', fw.toFixed(1));
+      setTxt('outFh1', fh.toFixed(1));
+
+      setTxt('outNeckMotifs', neckMotifs);
+      setTxt('outNeckMotifs2', neckMotifs);
+      setTxt('outNeckCm', (neckMotifs * fw).toFixed(1));
+      setTxt('outBibRows', bibRows);
+      setTxt('outBustMotifs', bustMotifs);
+      setTxt('outBustMotifs2', bustMotifs);
+      setTxt('outBustCm', (bustMotifs * fw).toFixed(1));
+      setTxt('outBibHeightCm', (bibRows * fh).toFixed(1));
+
+      setTxt('outTorsoStart', bibRows + 1);
+      setTxt('outFrontTotalRows', frontTotalRows);
+      setTxt('cntFrontMax', frontTotalRows);
+      setTxt('outWaistMotifs', waistMotifs);
+      setTxt('outWaistCm', (waistMotifs * fw).toFixed(1));
+      setTxt('outTorsoRows', torsoRows);
+      setTxt('outTorsoRows2', torsoRows);
+      setTxt('cntBackMax', torsoRows);
+      setTxt('outTorsoCm', (torsoRows * fh).toFixed(1));
+
+      setTxt('tblNeckM', neckMotifs);
+      setTxt('tblNeckCm', (neckMotifs * fw).toFixed(1));
+      setTxt('tblBibEnd', bibRows);
+      setTxt('tblBibRange', `${neckMotifs + 1} → ${bustMotifs}`);
+      setTxt('tblBibSpan', `${((neckMotifs + 1) * fw).toFixed(1)} → ${(bustMotifs * fw).toFixed(1)}`);
+      setTxt('tblTorsoStart', bibRows + 1);
+      setTxt('tblTorsoEnd', frontTotalRows);
+      setTxt('tblTorsoRange', `${bustMotifs} → ${waistMotifs}`);
+      setTxt('tblTorsoSpan', `${(bustMotifs * fw).toFixed(1)} → ${(waistMotifs * fw).toFixed(1)}`);
+
+      setTxt('outBackBustM', backBustM);
+      setTxt('outBackWaistM', backWaistM);
+      setTxt('outBackWaistCm', (backWaistM * fw).toFixed(1));
+
+      setTxt('outNeckBandCm', neck.toFixed(1));
+      setTxt('outCollarMotifs', collarMotifs);
+      setTxt('outCollarCm', (collarMotifs * fw).toFixed(1));
+      setTxt('outBustFull', bust);
+      setTxt('outWaistFull', waist);
+
+      saveState();
+    }
+
+    function adjCounter(key, delta) {
+      counters[key] = Math.max(0, (counters[key] || 0) + delta);
+      setTxt(key === 'front' ? 'cntFront' : 'cntBack', counters[key]);
+      saveState();
+    }
+
+    function updateCheckUI() {
+      const boxes = document.querySelectorAll('.step-item input[type="checkbox"]');
+      let done = 0;
+      boxes.forEach(cb => {
+        const row = cb.closest('.step-item');
+        if (cb.checked) {
+          done++;
+          row.classList.add('done');
+        } else {
+          row.classList.remove('done');
+        }
+      });
+      setTxt('progText', `${done} / ${boxes.length} done`);
+    }
+
+    function saveState() {
+      updateCheckUI();
+      const inputs = {};
+      ['mBust','mUnderbust','mWaist','mNeck','gFlowerW','gFlowerH','mNeckFront','mTorsoDrop'].forEach(id => {
+        inputs[id] = document.getElementById(id).value;
+      });
+      const checks = {};
+      document.querySelectorAll('.step-item input[type="checkbox"]').forEach(cb => {
+        checks[cb.id] = cb.checked;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ inputs, checks, counters }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.inputs) {
+          Object.entries(data.inputs).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.value = v;
+          });
+        }
+        if (data.checks) {
+          Object.entries(data.checks).forEach(([k, v]) => {
+            const el = document.getElementById(k);
+            if (el) el.checked = v;
+          });
+        }
+        if (data.counters) {
+          counters = data.counters;
+          setTxt('cntFront', counters.front || 0);
+          setTxt('cntBack', counters.back || 0);
+        }
+      } catch (e) {}
+    }
+
+    function resetProgress() {
+      document.querySelectorAll('.step-item input[type="checkbox"]').forEach(cb => cb.checked = false);
+      counters = { front: 0, back: 0 };
+      setTxt('cntFront', 0);
+      setTxt('cntBack', 0);
+      saveState();
+    }
+
+    function copyMarkdown() {
+      const lines = ['# Scalloped Crop Halter (1.0 mm Off-White Yarn)', ''];
+      document.querySelectorAll('.section').forEach(sec => {
+        const title = sec.querySelector('h3').textContent.trim();
+        lines.push(`## ${title}`);
+        sec.querySelectorAll('.step-item').forEach(item => {
+          const checked = item.querySelector('input').checked ? 'x' : ' ';
+          const text = item.querySelector('.step-text').textContent.replace(/\s+/g, ' ').trim();
+          lines.push(`- [${checked}] ${text}`);
+        });
+        lines.push('');
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+      });
+    }
+
+    loadState();
+    recalc();
+  </script>
+</body>
+</html>
