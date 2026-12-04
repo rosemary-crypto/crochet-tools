@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleeveless Draped Wrap Top — Interactive Crochet Pattern</title>
+  <!-- Load Tailwind CSS for responsive, utility-first styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font for clean, Notion-native readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configure Tailwind dark mode & custom Notion-inspired palette
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            notion: {
+              bg: '#191919',
+              card: '#222222',
+              cardHover: '#2a2a2a',
+              border: '#333333',
+              text: '#e6e6e6',
+              muted: '#9b9b9b',
+            },
+            gold: {
+              DEFAULT: '#d4af37',
+              soft: 'rgba(212, 175, 55, 0.15)',
+              border: 'rgba(212, 175, 55, 0.45)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth transitions and custom scrollbar for embedded Notion / desktop use */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Hide native number input spinners for clean custom +/- buttons */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Subtle pulse highlight when calculated numbers update */
+    @keyframes pillFlash {
+      0% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .calc-updated {
+      animation: pillFlash 0.25s ease-out;
+    }
+
+    /* Strikethrough styling for completed checklist steps */
+    .step-checkbox:checked + .step-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+  </style>
+</head>
+<body class="bg-[#faf9f6] text-neutral-800 dark:bg-notion-bg dark:text-notion-text antialiased selection:bg-gold/30">
+
+  <!-- Toast Notification Banner (Replaces alert() for copy/reset/download feedback) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-gold-border bg-neutral-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all duration-200">
+    <span class="h-2 w-2 rounded-full bg-gold"></span>
+    <span id="toast-msg">Copied to clipboard!</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- Header Section -->
+    <header class="mb-6 flex flex-col gap-4 border-b border-neutral-200 pb-5 dark:border-notion-border sm:flex-row sm:items-start sm:justify-between">
+      <div>
+        <div class="mb-2 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-lg border border-gold-border bg-gold-soft px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:text-gold">
+            Custom Fit • Bust 96 cm | Waist 84 cm | Height 160 cm
+          </span>
+          <span class="inline-flex items-center rounded-lg bg-neutral-200/70 px-2.5 py-0.5 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+            US Crochet Terms
+          </span>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+          Sleeveless Draped Wrap Top
+        </h1>
+        <p class="mt-1 text-sm text-neutral-600 dark:text-notion-muted">
+          Black Fine Weight-2 Mercerised Cotton + 0.1 mm Dull Gold Zari (All-Over Shimmer)
+        </p>
+      </div>
+
+      <!-- Action Buttons: Theme Toggle, Copy Markdown, Download HTML -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-theme" type="button" title="Toggle Dark/Light Theme" class="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 shadow-sm hover:bg-neutral-50 dark:border-notion-border dark:bg-notion-card dark:text-neutral-200 dark:hover:bg-notion-cardHover">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Light Mode</span>
+        </button>
+        <button id="btn-copy-md" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-700 shadow-sm hover:bg-neutral-50 dark:border-notion-border dark:bg-notion-card dark:text-neutral-200 dark:hover:bg-notion-cardHover">
+          <span>📋</span>
+          <span>Copy Markdown</span>
+        </button>
+        <button id="btn-download-html" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-gold-border bg-gold-soft px-3 py-2 text-xs font-semibold text-amber-900 shadow-sm hover:bg-gold/25 dark:text-gold">
+          <span>⬇️</span>
+          <span>Save .html</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Swatch Calculator Panel -->
+    <section aria-label="Swatch Gauge Calculator" class="mb-6 rounded-2xl border border-gold-border bg-white p-4 shadow-sm dark:bg-notion-card sm:p-5">
+      <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="flex items-center gap-2 text-base font-semibold">
+            <span class="text-gold">✦</span> Live Swatch Gauge Calculator
+          </h2>
+          <p class="text-xs text-neutral-500 dark:text-notion-muted">
+            Enter your 10 × 10 cm blocked swatch counts below — every stitch &amp; row number updates automatically.
+          </p>
+        </div>
+        <button id="btn-reset-gauge" type="button" class="self-start rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:border-notion-border dark:text-neutral-300 dark:hover:bg-notion-cardHover sm:self-auto">
+          Reset Baseline (32 / 34 / 24 / 20)
+        </button>
+      </div>
+
+      <!-- 4 Swatch Inputs Grid -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Input 1: S1_Sts -->
+        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-notion-border dark:bg-[#1b1b1b]">
+          <label for="input-s1-sts" class="block text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+            Swatch 1 Stitches / 10 cm
+          </label>
+          <span class="mb-2 block text-[11px] text-neutral-500 dark:text-notion-muted">
+            Waistband (2.0 mm BLO sl st, stretched)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-target="input-s1-sts" data-delta="-1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">−</button>
+            <input id="input-s1-sts" type="number" min="10" max="80" step="1" value="32" class="h-9 w-full rounded-lg border border-neutral-300 bg-white text-center text-sm font-bold text-amber-800 focus:border-gold focus:outline-none dark:border-notion-border dark:bg-notion-card dark:text-gold" />
+            <button type="button" data-target="input-s1-sts" data-delta="1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">+</button>
+          </div>
+        </div>
+
+        <!-- Input 2: S1_Rows -->
+        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-notion-border dark:bg-[#1b1b1b]">
+          <label for="input-s1-rows" class="block text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+            Swatch 1 Rows / 10 cm
+          </label>
+          <span class="mb-2 block text-[11px] text-neutral-500 dark:text-notion-muted">
+            Waistband (2 rows = 1 ridge)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-target="input-s1-rows" data-delta="-1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">−</button>
+            <input id="input-s1-rows" type="number" min="10" max="80" step="1" value="34" class="h-9 w-full rounded-lg border border-neutral-300 bg-white text-center text-sm font-bold text-amber-800 focus:border-gold focus:outline-none dark:border-notion-border dark:bg-notion-card dark:text-gold" />
+            <button type="button" data-target="input-s1-rows" data-delta="1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">+</button>
+          </div>
+        </div>
+
+        <!-- Input 3: S2_Sts -->
+        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-notion-border dark:bg-[#1b1b1b]">
+          <label for="input-s2-sts" class="block text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+            Swatch 2 Stitches / 10 cm
+          </label>
+          <span class="mb-2 block text-[11px] text-neutral-500 dark:text-notion-muted">
+            Bodice (2.5 mm hhdc, unstretched)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-target="input-s2-sts" data-delta="-1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">−</button>
+            <input id="input-s2-sts" type="number" min="8" max="60" step="1" value="24" class="h-9 w-full rounded-lg border border-neutral-300 bg-white text-center text-sm font-bold text-amber-800 focus:border-gold focus:outline-none dark:border-notion-border dark:bg-notion-card dark:text-gold" />
+            <button type="button" data-target="input-s2-sts" data-delta="1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">+</button>
+          </div>
+        </div>
+
+        <!-- Input 4: S2_Rows -->
+        <div class="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 dark:border-notion-border dark:bg-[#1b1b1b]">
+          <label for="input-s2-rows" class="block text-xs font-semibold text-neutral-700 dark:text-neutral-200">
+            Swatch 2 Rows / 10 cm
+          </label>
+          <span class="mb-2 block text-[11px] text-neutral-500 dark:text-notion-muted">
+            Bodice (2.5 mm hhdc, unstretched)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-target="input-s2-rows" data-delta="-1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">−</button>
+            <input id="input-s2-rows" type="number" min="8" max="60" step="1" value="20" class="h-9 w-full rounded-lg border border-neutral-300 bg-white text-center text-sm font-bold text-amber-800 focus:border-gold focus:outline-none dark:border-notion-border dark:bg-notion-card dark:text-gold" />
+            <button type="button" data-target="input-s2-rows" data-delta="1" class="stepper-btn flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 bg-white text-sm font-bold hover:bg-neutral-100 dark:border-notion-border dark:bg-notion-card dark:hover:bg-notion-cardHover">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-4 border-t border-neutral-200 pt-3 dark:border-notion-border">
+        <div class="mb-1 flex items-center justify-between text-xs">
+          <span class="font-medium text-neutral-600 dark:text-notion-muted">Pattern Checklist Progress</span>
+          <span id="progress-label" class="font-semibold text-amber-800 dark:text-gold">0 / 26 completed (0%)</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+          <div id="progress-bar" class="h-full rounded-full bg-gold transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pattern Sections Stack -->
+    <main class="space-y-6">
+
+      <!-- SECTION: Materials & Special Stitches -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <h2 class="mb-3 text-lg font-bold">Materials &amp; Stitch Guide</h2>
+        <ul class="space-y-2.5 text-sm leading-relaxed">
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-mat-1" class="step-checkbox mt-1 h-4 w-4 rounded border-neutral-400 accent-amber-600" />
+            <label for="chk-mat-1" class="step-text cursor-pointer">
+              <strong>Yarn:</strong> Fine Weight 2 (Sport / 5-ply) 100% Mercerised Black Cotton (~300–350 g / ~850–1,000 m).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-mat-2" class="step-checkbox mt-1 h-4 w-4 rounded border-neutral-400 accent-amber-600" />
+            <label for="chk-mat-2" class="step-text cursor-pointer">
+              <strong>Accent Thread:</strong> 0.1 mm Dull Gold Metallic Zari Thread (1–2 spools/cones; ~900–1,100 m) — <em>held double with black cotton throughout</em>.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-mat-3" class="step-checkbox mt-1 h-4 w-4 rounded border-neutral-400 accent-amber-600" />
+            <label for="chk-mat-3" class="step-text cursor-pointer">
+              <strong>Hooks &amp; Notions:</strong> <strong>2.0 mm</strong> hook (waistband, back panel, border) and <strong>2.5 mm</strong> hook (draped front bust panels), stitch markers, tapestry needle, blocking mat &amp; pins.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-mat-4" class="step-checkbox mt-1 h-4 w-4 rounded border-neutral-400 accent-amber-600" />
+            <label for="chk-mat-4" class="step-text cursor-pointer">
+              <strong>Foundation Stitches Used:</strong> <code>fsc</code> (Foundation Single Crochet) for the ribbed waistband base and <code>fdc</code> or <code>fhdc</code> (Foundation Double / Half Double Crochet) for the pleated bust base so edges stay flexible.
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION: Gauge Swatches -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <h2 class="mb-1 text-lg font-bold">Gauge Swatches (Make Both Before Starting)</h2>
+        <p class="mb-4 text-xs text-neutral-500 dark:text-notion-muted">
+          Hold 1 strand black cotton + 1 strand 0.1 mm dull gold zari together for both swatches. Block lightly before measuring.
+        </p>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <!-- Swatch 1 Card -->
+          <div class="rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 dark:border-notion-border dark:bg-[#1b1b1b]">
+            <h3 class="mb-2 text-sm font-bold text-amber-800 dark:text-gold">Swatch 1: Ribbed Waistband (2.0 mm Hook)</h3>
+            <ul class="space-y-2 text-xs leading-relaxed sm:text-sm">
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw1-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw1-1" class="step-text cursor-pointer"><strong>Foundation:</strong> Work <strong>40 fsc</strong> (~12.5 cm). Ch 1, turn.</label>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw1-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw1-2" class="step-text cursor-pointer"><strong>Rows 1–42:</strong> BLO sl st in each st across (40 sts). Ch 1, turn.</label>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw1-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw1-3" class="step-text cursor-pointer"><strong>Measure:</strong> Gently stretch sideways to simulate waist fit; enter 10 × 10 cm counts above (baseline: 32 sts × 34 rows).</label>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Swatch 2 Card -->
+          <div class="rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 dark:border-notion-border dark:bg-[#1b1b1b]">
+            <h3 class="mb-2 text-sm font-bold text-amber-800 dark:text-gold">Swatch 2: Draped Bodice (2.5 mm Hook)</h3>
+            <ul class="space-y-2 text-xs leading-relaxed sm:text-sm">
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw2-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw2-1" class="step-text cursor-pointer"><strong>Foundation:</strong> Work <strong>32 fdc</strong> or <strong>32 fhdc</strong> (~13.5 cm). Ch 1, turn.</label>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw2-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw2-2" class="step-text cursor-pointer"><strong>Rows 1–25:</strong> hhdc in each st across (32 sts). Ch 1, turn.</label>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <input type="checkbox" id="chk-sw2-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+                <label for="chk-sw2-3" class="step-text cursor-pointer"><strong>Measure:</strong> Lay flat without stretching; enter 10 × 10 cm counts above (baseline: 24 sts × 20 rows).</label>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: Step 1 - Ribbed Empire Waistband -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Step 1: Ribbed Empire Waistband (2.0 mm Hook)</h2>
+            <p class="text-xs text-neutral-500 dark:text-notion-muted">Worked sideways from bottom hem up to underbust with hip-flare short rows.</p>
+          </div>
+          <!-- Built-in Ridge/Row Counter -->
+          <div class="inline-flex items-center gap-2 self-start rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs dark:border-notion-border dark:bg-[#1b1b1b]">
+            <span class="font-medium text-neutral-500 dark:text-notion-muted">Row Counter:</span>
+            <button type="button" data-counter="wb" data-delta="-1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">−</button>
+            <span id="counter-wb" class="min-w-[3.5rem] text-center font-bold text-amber-800 dark:text-gold">0 / 266</span>
+            <button type="button" data-counter="wb" data-delta="1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">+</button>
+            <button type="button" data-counter="wb" data-delta="0" class="counter-btn text-[11px] text-neutral-400 hover:text-neutral-200">Reset</button>
+          </div>
+        </div>
+
+        <ul class="space-y-3 text-sm leading-relaxed">
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-1" class="step-text cursor-pointer">
+              <strong>Foundation Row:</strong> Work <span data-calc="WB_Height_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">54</span> <strong>fsc</strong> (~17 cm tall) for a stretchy starting edge. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-2" class="step-text cursor-pointer">
+              <strong>Row 1:</strong> BLO sl st in all <span data-calc="WB_Height_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">54</span> sts across. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-3" class="step-text cursor-pointer">
+              <strong>Row 2 (Hip Flare Short Row):</strong> BLO sl st in first <span data-calc="WB_Flare_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">22</span> sts (bottom hem section), turn (leave remaining <span data-calc="WB_Remaining_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">32</span> sts unworked).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-4" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-4" class="step-text cursor-pointer">
+              <strong>Row 3:</strong> Ch 1, BLO sl st in <span data-calc="WB_Flare_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">22</span> sts back to bottom hem. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-5" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-5" class="step-text cursor-pointer">
+              <strong>Row 4 (Full Row):</strong> BLO sl st in all <span data-calc="WB_Height_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">54</span> sts to underbust edge. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-6" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-6" class="step-text cursor-pointer">
+              <strong>Row 5 (Full Row):</strong> BLO sl st in all <span data-calc="WB_Height_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">54</span> sts back to bottom hem. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-7" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-7" class="step-text cursor-pointer">
+              <strong>Repeat Rows 2–5:</strong> Continue until top (underbust) edge measures <strong>78 cm</strong> unstretched — <span data-calc="WB_Total_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">266</span> full rows (<span data-calc="WB_Ridges" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">133</span> ridges).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s1-8" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s1-8" class="step-text cursor-pointer">
+              <strong>Join &amp; Mark:</strong> Sl st short ends together, turn right-side out, and place markers at <strong>Center Back</strong> (seam), <strong>Left Side</strong> (19.5 cm), <strong>Center Front</strong> (39 cm), and <strong>Right Side</strong> (58.5 cm).
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION: Step 2 - Back Bodice Panel -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Step 2: Back Bodice Panel (2.0 mm Hook)</h2>
+            <p class="text-xs text-neutral-500 dark:text-notion-muted">Worked bottom-up directly onto the back half of the ribbed waistband.</p>
+          </div>
+          <!-- Built-in Back Row Counter -->
+          <div class="inline-flex items-center gap-2 self-start rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs dark:border-notion-border dark:bg-[#1b1b1b]">
+            <span class="font-medium text-neutral-500 dark:text-notion-muted">Row Counter:</span>
+            <button type="button" data-counter="back" data-delta="-1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">−</button>
+            <span id="counter-back" class="min-w-[3.5rem] text-center font-bold text-amber-800 dark:text-gold">0 / 77</span>
+            <button type="button" data-counter="back" data-delta="1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">+</button>
+            <button type="button" data-counter="back" data-delta="0" class="counter-btn text-[11px] text-neutral-400 hover:text-neutral-200">Reset</button>
+          </div>
+        </div>
+
+        <ul class="space-y-3 text-sm leading-relaxed">
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-1" class="step-text cursor-pointer">
+              <strong>Setup Row (Row 1):</strong> Attach yarn + zari at Right Side marker, work <span data-calc="Back_Setup_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">94</span> <strong>sc</strong> evenly across back half to Left Side marker. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-2" class="step-text cursor-pointer">
+              <strong>Body Rows (Rows 2–<span data-calc="Back_Underarm_Rows">40</span>):</strong> Work even in <code>hhdc</code> across <span data-calc="Back_Setup_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">94</span> sts until panel measures ~20 cm above waistband (<span data-calc="Back_Underarm_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">40</span> rows total).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-3" class="step-text cursor-pointer">
+              <strong>Armhole Cutout (Row <span data-calc="Back_Cut_Row_Num">41</span>):</strong> Sl st across <span data-calc="Armhole_Cutout_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">6</span> sts, ch 1, <code>hhdc</code> in next <span data-calc="Back_Row1_Cut_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">82</span> sts, leave last <span data-calc="Armhole_Cutout_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">6</span> sts unworked. Turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-4" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-4" class="step-text cursor-pointer">
+              <strong>Armhole Shaping (Rows <span data-calc="Back_Dec_Start">42</span>–<span data-calc="Back_Dec_End">48</span>):</strong> Decrease 1 st at each end every row (<code>hhdc2tog</code>) for <span data-calc="Back_Armhole_Dec_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">7</span> rows until <span data-calc="Back_Upper_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">68</span> sts remain.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-5" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-5" class="step-text cursor-pointer">
+              <strong>Upper Back (Through Row <span data-calc="Back_Total_Rows">73</span>):</strong> Work even on <span data-calc="Back_Upper_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">68</span> sts until armhole section has <span data-calc="Back_Armhole_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">33</span> rows total (~16.5 cm).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-6" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-6" class="step-text cursor-pointer">
+              <strong>Left Strap:</strong> Work <code>hhdc</code> over first <span data-calc="Strap_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span> sts for 4 rows. Fasten off leaving a long tail.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s2-7" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s2-7" class="step-text cursor-pointer">
+              <strong>Right Strap:</strong> Skip center <span data-calc="Back_Neck_Skip_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">36</span> sts, reattach on last <span data-calc="Strap_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span> sts, work 4 rows of <code>hhdc</code>. Fasten off leaving a long tail.
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION: Step 3 - Left & Right Draped Surplice Front Panels -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-lg font-bold">Step 3: Left &amp; Right Draped Front Panels — Make 2 (2.5 mm Hook)</h2>
+            <p class="text-xs text-neutral-500 dark:text-notion-muted">Mirror Edge A (inner V-neck) and Edge B (outer side/armhole) for the second panel.</p>
+          </div>
+          <!-- Built-in Front Row Counter -->
+          <div class="inline-flex items-center gap-2 self-start rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs dark:border-notion-border dark:bg-[#1b1b1b]">
+            <span class="font-medium text-neutral-500 dark:text-notion-muted">Row Counter:</span>
+            <button type="button" data-counter="front" data-delta="-1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">−</button>
+            <span id="counter-front" class="min-w-[3.5rem] text-center font-bold text-amber-800 dark:text-gold">0 / 75</span>
+            <button type="button" data-counter="front" data-delta="1" class="counter-btn rounded bg-neutral-200 px-2 py-0.5 font-bold hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700">+</button>
+            <button type="button" data-counter="front" data-delta="0" class="counter-btn text-[11px] text-neutral-400 hover:text-neutral-200">Reset</button>
+          </div>
+        </div>
+
+        <ul class="space-y-3 text-sm leading-relaxed">
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-1" class="step-text cursor-pointer">
+              <strong>Foundation Row:</strong> Work <span data-calc="Front_Base_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">74</span> <strong>fdc</strong> or <span data-calc="Front_Base_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">74</span> <strong>fhdc</strong> (~31 cm wide) for a soft, flexible pleated edge. Ch 1, turn.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-2" class="step-text cursor-pointer">
+              <strong>Lower Bust Drape (Rows 1–<span data-calc="Front_Lower_Rows">16</span>):</strong> Work even in <code>hhdc</code> across <span data-calc="Front_Base_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">74</span> sts for <span data-calc="Front_Lower_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span> rows (~8 cm).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-3" class="step-text cursor-pointer">
+              <strong>V-Neck &amp; Side Taper (Through Row <span data-calc="Back_Underarm_Rows">40</span>):</strong> Decrease 1 st at Edge A (V-neck) every <span data-calc="Front_V_Dec_Freq" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">1</span> row(s) (<code>hhdc2tog</code>) AND decrease 1 st at Edge B (side) every 3rd row until panel reaches Row <span data-calc="Back_Underarm_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">40</span> (~20 cm tall; ~<span data-calc="Front_Mid_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">42</span> sts remain).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-4" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-4" class="step-text cursor-pointer">
+              <strong>Armhole Cutout (Row <span data-calc="Back_Cut_Row_Num">41</span>):</strong> Sl st across <span data-calc="Armhole_Cutout_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">6</span> sts at Edge B, <code>hhdc</code> to Edge A, decrease 1 st at Edge A (~<span data-calc="Front_After_Cut_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">35</span> sts remain).
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-5" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-5" class="step-text cursor-pointer">
+              <strong>Upper V-Neck &amp; Armhole Shaping:</strong> Continue decreasing 1 st at Edge A every <span data-calc="Front_V_Dec_Freq" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">1</span> row(s) AND decrease 1 st at Edge B every other row until <span data-calc="Strap_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span> sts remain.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s3-6" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s3-6" class="step-text cursor-pointer">
+              <strong>Shoulder Strap Extension (Through Row <span data-calc="Front_Total_Rows">75</span>):</strong> Work straight on <span data-calc="Strap_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span> sts until total row count reaches <span data-calc="Front_Total_Rows" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">75</span> rows (matching back panel height). Fasten off.
+            </label>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SECTION: Step 4 - Pleating, Assembly & Finishing -->
+      <section class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-notion-border dark:bg-notion-card">
+        <h2 class="mb-3 text-lg font-bold">Step 4: Pleating, Assembly &amp; Finishing</h2>
+        <ul class="space-y-3 text-sm leading-relaxed">
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s4-1" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s4-1" class="step-text cursor-pointer">
+              <strong>Block Panels:</strong> Lightly steam-block or wet-block the back panel and both front panels flat so the mercerised cotton drapes fluidly.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s4-2" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s4-2" class="step-text cursor-pointer">
+              <strong>Shoulder &amp; Side Seams:</strong> Seam front and back <span data-calc="Strap_Sts" class="calc-pill rounded-md bg-gold-soft px-1.5 py-0.5 font-bold text-amber-800 dark:text-gold">16</span>-st shoulder straps; seam side edges from waistband to underarm cutout.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s4-3" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s4-3" class="step-text cursor-pointer">
+              <strong>Pin Surplice Wrap &amp; Pleats:</strong> Overlap front panels across front waistband (~16–18 cm V-neck depth) and fold 3–4 soft diagonal pleats (~1.5–2 cm each) into each panel's bottom edge to fit the front waistband span.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s4-4" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s4-4" class="step-text cursor-pointer">
+              <strong>Attach Bust to Waistband:</strong> Backstitch the pleated bottom edges securely to the top edge of the ribbed waistband.
+            </label>
+          </li>
+          <li class="flex items-start gap-3">
+            <input type="checkbox" id="chk-s4-5" class="step-checkbox mt-1 h-4 w-4 rounded accent-amber-600" />
+            <label for="chk-s4-5" class="step-text cursor-pointer">
+              <strong>Scalloped Picot Border (2.0 mm Hook):</strong> Work 1 round of even <code>sc</code> around V-neck &amp; back neck (<code>sc2tog</code> at V-point), followed by 1 round of Picot Shell Edging (<code>sc, ch 3, sl st in 3rd ch, sc</code>, skip 2 sts). Repeat around both armholes and weave in ends securely.
+            </label>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="mt-8 border-t border-neutral-200 pt-4 text-center text-xs text-neutral-500 dark:border-notion-border dark:text-notion-muted">
+      All swatch measurements, row counters, and checked boxes save automatically in your browser.
+    </footer>
+
+  </div>
+
+  <script>
+    /**
+     * Interactive Crochet Pattern Calculator & Checklist Logic
+     * Handles real-time swatch math, localStorage persistence, row counters,
+     * Markdown export, and offline HTML file download.
+     */
+    (function () {
+      const STORAGE_KEY = 'crochet_wrap_top_v1';
+
+      // Default baseline swatch values
+      const DEFAULTS = {
+        s1Sts: 32,
+        s1Rows: 34,
+        s2Sts: 24,
+        s2Rows: 20,
+        theme: 'dark',
+        counters: { wb: 0, back: 0, front: 0 },
+        checked: {}
+      };
+
+      let state = loadState();
+      let currentCalc = {};
+
+      // Load saved state safely from localStorage
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULTS));
+          const parsed = JSON.parse(raw);
+          return {
+            s1Sts: Number(parsed.s1Sts) || DEFAULTS.s1Sts,
+            s1Rows: Number(parsed.s1Rows) || DEFAULTS.s1Rows,
+            s2Sts: Number(parsed.s2Sts) || DEFAULTS.s2Sts,
+            s2Rows: Number(parsed.s2Rows) || DEFAULTS.s2Rows,
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
+            counters: { ...DEFAULTS.counters, ...(parsed.counters || {}) },
+            checked: { ...(parsed.checked || {}) }
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULTS));
+        }
+      }
+
+      // Persist state to localStorage
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors in restricted embeds
+        }
+      }
+
+      // Show a brief toast notification
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        toastMsg.textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 2400);
+      }
+
+      // Apply light or dark theme
+      function applyTheme(theme) {
+        const htmlEl = document.documentElement;
+        const iconEl = document.getElementById('theme-icon');
+        const labelEl = document.getElementById('theme-label');
+        if (theme === 'dark') {
+          htmlEl.classList.add('dark');
+          iconEl.textContent = '☀️';
+          labelEl.textContent = 'Light Mode';
+        } else {
+          htmlEl.classList.remove('dark');
+          iconEl.textContent = '🌙';
+          labelEl.textContent = 'Dark Mode';
+        }
+      }
+
+      // Core formula engine computing every stitch and row count
+      function recalculate(animate = true) {
+        const S1_Sts = Math.max(10, Number(state.s1Sts) || 32);
+        const S1_Rows = Math.max(10, Number(state.s1Rows) || 34);
+        const S2_Sts = Math.max(8, Number(state.s2Sts) || 24);
+        const S2_Rows = Math.max(8, Number(state.s2Rows) || 20);
+
+        // Step 1: Waistband calculations
+        const WB_Height_Sts = Math.round(S1_Sts * 1.7);
+        const WB_Flare_Sts = Math.min(WB_Height_Sts - 4, Math.round(S1_Sts * 0.7));
+        const WB_Remaining_Sts = Math.max(0, WB_Height_Sts - WB_Flare_Sts);
+        const WB_Total_Rows = Math.round((S1_Rows * 7.8) / 2) * 2;
+        const WB_Ridges = WB_Total_Rows / 2;
+
+        // Step 2: Back panel calculations
+        const Back_Setup_Sts = Math.round((S2_Sts * 3.9) / 2) * 2;
+        const Back_Underarm_Rows = Math.max(6, Math.round(S2_Rows * 2.0));
+        const Armhole_Cutout_Sts = Math.max(2, Math.round(S2_Sts * 0.25));
+        const Back_Row1_Cut_Sts = Math.max(10, Back_Setup_Sts - (Armhole_Cutout_Sts * 2));
+        const Back_Upper_Sts = Math.round((S2_Sts * 2.85) / 2) * 2;
+        const Back_Armhole_Dec_Rows = Math.max(0, Math.round((Back_Row1_Cut_Sts - Back_Upper_Sts) / 2));
+        const Back_Armhole_Rows = Math.max(10, Math.round(S2_Rows * 1.65));
+        const Back_Total_Rows = Back_Underarm_Rows + Back_Armhole_Rows;
+        const Strap_Sts = Math.max(4, Math.round(S2_Sts * 0.65));
+        const Back_Neck_Skip_Sts = Math.max(0, Back_Upper_Sts - (Strap_Sts * 2));
+
+        // Step 3: Front surplice panels calculations
+        const Front_Base_Sts = Math.round(S2_Sts * 3.1);
+        const Front_Lower_Rows = Math.max(2, Math.round(S2_Rows * 0.8));
+        const Front_Total_Rows = Math.max(Back_Total_Rows, Math.round(S2_Rows * 3.75));
+        const Front_V_Dec_Freq = Math.max(
+          1,
+          Math.round(Front_Total_Rows / Math.max(1, Front_Base_Sts - Armhole_Cutout_Sts - Strap_Sts))
+        );
+
+        // Milestone stitch estimates for front panel at underarm row & after cutout
+        const taperRows = Math.max(0, Back_Underarm_Rows - Front_Lower_Rows);
+        const vDecsBeforeCut = Math.floor(taperRows / Front_V_Dec_Freq);
+        const sideDecsBeforeCut = Math.floor(taperRows / 3);
+        const Front_Mid_Sts = Math.max(Strap_Sts + Armhole_Cutout_Sts + 2, Front_Base_Sts - vDecsBeforeCut - sideDecsBeforeCut);
+        const Front_After_Cut_Sts = Math.max(Strap_Sts + 1, Front_Mid_Sts - Armhole_Cutout_Sts - 1);
+
+        currentCalc = {
+          WB_Height_Sts,
+          WB_Flare_Sts,
+          WB_Remaining_Sts,
+          WB_Total_Rows,
+          WB_Ridges,
+          Back_Setup_Sts,
+          Back_Underarm_Rows,
+          Back_Cut_Row_Num: Back_Underarm_Rows + 1,
+          Back_Dec_Start: Back_Underarm_Rows + 2,
+          Back_Dec_End: Back_Underarm_Rows + 1 + Back_Armhole_Dec_Rows,
+          Armhole_Cutout_Sts,
+          Back_Row1_Cut_Sts,
+          Back_Upper_Sts,
+          Back_Armhole_Dec_Rows,
+          Back_Armhole_Rows,
+          Back_Total_Rows,
+          Strap_Sts,
+          Back_Neck_Skip_Sts,
+          Front_Base_Sts,
+          Front_Lower_Rows,
+          Front_Total_Rows,
+          Front_V_Dec_Freq,
+          Front_Mid_Sts,
+          Front_After_Cut_Sts
+        };
+
+        // Update all bound DOM nodes
+        document.querySelectorAll('[data-calc]').forEach((el) => {
+          const key = el.getAttribute('data-calc');
+          if (currentCalc[key] !== undefined) {
+            const newVal = String(currentCalc[key]);
+            if (el.textContent !== newVal) {
+              el.textContent = newVal;
+              if (animate) {
+                el.classList.remove('calc-updated');
+                void el.offsetWidth;
+                el.classList.add('calc-updated');
+              }
+            }
+          }
+        });
+
+        updateCountersUI();
+      }
+
+      // Update the 3 row counters
+      function updateCountersUI() {
+        const wbTarget = currentCalc.WB_Total_Rows || 266;
+        const backTarget = (currentCalc.Back_Total_Rows || 73) + 4; // includes 4 strap rows
+        const frontTarget = currentCalc.Front_Total_Rows || 75;
+
+        document.getElementById('counter-wb').textContent = `${state.counters.wb} / ${wbTarget}`;
+        document.getElementById('counter-back').textContent = `${state.counters.back} / ${backTarget}`;
+        document.getElementById('counter-front').textContent = `${state.counters.front} / ${frontTarget}`;
+      }
+
+      // Update overall checklist progress bar
+      function updateProgressUI() {
+        const boxes = document.querySelectorAll('.step-checkbox');
+        const total = boxes.length;
+        let done = 0;
+        boxes.forEach((box) => {
+          if (box.checked) done++;
+        });
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('progress-label').textContent = `${done} / ${total} completed (${pct}%)`;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+      }
+
+      // Generate clean Markdown reflecting current calculated numbers
+      function generateMarkdown() {
+        const c = currentCalc;
+        return `# Sleeveless Draped Wrap Crochet Top (Black & Dull Gold Zari)
+*Custom Fit: Bust 96 cm | Underbust 83 cm | Waist 84 cm | Hips 99 cm | Height 160 cm*
+*Swatch Gauge Used: Waistband ${state.s1Sts} sts × ${state.s1Rows} rows | Bodice ${state.s2Sts} sts × ${state.s2Rows} rows (per 10 × 10 cm)*
+
+## Materials
+- [ ] **Yarn:** Fine Weight 2 (Sport / 5-ply) 100% Mercerised Black Cotton (~300–350 g / ~850–1,000 m)
+- [ ] **Accent Thread:** 0.1 mm Dull Gold Metallic Zari Thread (1–2 spools/cones; ~900–1,100 m) — *held double with black cotton throughout*
+- [ ] **Hooks:** 2.0 mm (waistband, back panel, border) and 2.5 mm (draped front bust panels)
+
+## Step 1: Ribbed Empire Waistband (2.0 mm Hook)
+- [ ] **Foundation Row:** Work **${c.WB_Height_Sts} fsc** (~17 cm tall). Ch 1, turn.
+- [ ] **Row 1:** BLO sl st in all **${c.WB_Height_Sts} sts** across. Ch 1, turn.
+- [ ] **Row 2 (Hip Flare Short Row):** BLO sl st in first **${c.WB_Flare_Sts} sts** (bottom hem), turn (leave ${c.WB_Remaining_Sts} sts unworked).
+- [ ] **Row 3:** Ch 1, BLO sl st in **${c.WB_Flare_Sts} sts** back to bottom hem. Ch 1, turn.
+- [ ] **Row 4 (Full Row):** BLO sl st in all **${c.WB_Height_Sts} sts** to underbust edge. Ch 1, turn.
+- [ ] **Row 5 (Full Row):** BLO sl st in all **${c.WB_Height_Sts} sts** back to bottom hem. Ch 1, turn.
+- [ ] **Repeat Rows 2–5:** Continue until top edge measures **78 cm** unstretched — **${c.WB_Total_Rows} full rows** (**${c.WB_Ridges} ridges**).
+- [ ] **Join & Mark:** Sl st short ends together, turn right-side out, and place markers at Center Back, Left Side (19.5 cm), Center Front (39 cm), and Right Side (58.5 cm).
+
+## Step 2: Back Bodice Panel (2.0 mm Hook)
+- [ ] **Setup Row (Row 1):** Attach at Right Side marker, work **${c.Back_Setup_Sts} sc** evenly across back half to Left Side marker. Ch 1, turn.
+- [ ] **Rows 2–${c.Back_Underarm_Rows}:** Work even in hhdc across **${c.Back_Setup_Sts} sts** (~20 cm above waistband).
+- [ ] **Row ${c.Back_Cut_Row_Num} (Armhole Cutout):** Sl st across **${c.Armhole_Cutout_Sts} sts**, ch 1, hhdc in next **${c.Back_Row1_Cut_Sts} sts**, leave last **${c.Armhole_Cutout_Sts} sts** unworked. Turn.
+- [ ] **Rows ${c.Back_Dec_Start}–${c.Back_Dec_End}:** Decrease 1 st at each end every row (\`hhdc2tog\`) for **${c.Back_Armhole_Dec_Rows} rows** until **${c.Back_Upper_Sts} sts** remain.
+- [ ] **Through Row ${c.Back_Total_Rows}:** Work even on **${c.Back_Upper_Sts} sts** until armhole section has **${c.Back_Armhole_Rows} rows** (~16.5 cm).
+- [ ] **Left Strap:** Work hhdc over first **${c.Strap_Sts} sts** for 4 rows. Fasten off with long tail.
+- [ ] **Right Strap:** Skip center **${c.Back_Neck_Skip_Sts} sts**, reattach on last **${c.Strap_Sts} sts**, work 4 rows of hhdc. Fasten off with long tail.
+
+## Step 3: Left & Right Draped Surplice Front Panels — Make 2 (2.5 mm Hook)
+- [ ] **Foundation Row:** Work **${c.Front_Base_Sts} fdc** or **${c.Front_Base_Sts} fhdc** (~31 cm wide). Ch 1, turn.
+- [ ] **Rows 1–${c.Front_Lower_Rows}:** Work even in hhdc across **${c.Front_Base_Sts} sts** (~8 cm).
+- [ ] **Through Row ${c.Back_Underarm_Rows}:** Decrease 1 st at Edge A (V-neck) every **${c.Front_V_Dec_Freq} row(s)** AND 1 st at Edge B (side) every 3rd row (~${c.Front_Mid_Sts} sts remain).
+- [ ] **Row ${c.Back_Cut_Row_Num} (Armhole Cutout):** Sl st across **${c.Armhole_Cutout_Sts} sts** at Edge B, hhdc to Edge A, decrease 1 st at Edge A (~${c.Front_After_Cut_Sts} sts).
+- [ ] **Upper Shaping:** Decrease 1 st at Edge A every **${c.Front_V_Dec_Freq} row(s)** AND 1 st at Edge B every other row until **${c.Strap_Sts} sts** remain.
+- [ ] **Through Row ${c.Front_Total_Rows}:** Work straight on **${c.Strap_Sts} sts** to match back panel height. Fasten off.
+
+## Step 4: Pleating, Assembly & Finishing
+- [ ] **Block:** Lightly steam-block or wet-block back and front panels flat.
+- [ ] **Shoulder & Side Seams:** Seam front and back **${c.Strap_Sts}-st** straps; seam side edges from waistband to underarm cutout.
+- [ ] **Pin Wrap & Pleats:** Overlap front panels across front waistband (~16–18 cm V-neck depth) and fold 3–4 soft diagonal pleats (~1.5–2 cm each) into each panel's bottom edge.
+- [ ] **Attach Bust to Waistband:** Backstitch pleated bottom edges securely to top edge of ribbed waistband.
+- [ ] **Border (2.0 mm Hook):** Work 1 round of even sc around V-neck/back neck (\`sc2tog\` at V-point), followed by 1 round of Picot Shell Edging (\`sc, ch 3, sl st in 3rd ch, sc\`, skip 2 sts). Repeat around both armholes and weave in ends securely.`;
+      }
+
+      // Copy text to clipboard safely inside iframe or browser
+      function copyTextToClipboard(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Updated Markdown copied to clipboard!');
+        } catch (err) {
+          showToast('Unable to copy automatically.');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // Initialize UI on page load
+      window.addEventListener('DOMContentLoaded', () => {
+        applyTheme(state.theme);
+
+        // Populate swatch inputs
+        const inpS1Sts = document.getElementById('input-s1-sts');
+        const inpS1Rows = document.getElementById('input-s1-rows');
+        const inpS2Sts = document.getElementById('input-s2-sts');
+        const inpS2Rows = document.getElementById('input-s2-rows');
+
+        inpS1Sts.value = state.s1Sts;
+        inpS1Rows.value = state.s1Rows;
+        inpS2Sts.value = state.s2Sts;
+        inpS2Rows.value = state.s2Rows;
+
+        // Bind input listeners
+        const syncInputs = () => {
+          state.s1Sts = Number(inpS1Sts.value) || 32;
+          state.s1Rows = Number(inpS1Rows.value) || 34;
+          state.s2Sts = Number(inpS2Sts.value) || 24;
+          state.s2Rows = Number(inpS2Rows.value) || 20;
+          saveState();
+          recalculate(true);
+        };
+
+        [inpS1Sts, inpS1Rows, inpS2Sts, inpS2Rows].forEach((inp) => {
+          inp.addEventListener('input', syncInputs);
+        });
+
+        // Stepper +/- buttons
+        document.querySelectorAll('.stepper-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.getAttribute('data-target'));
+            const delta = Number(btn.getAttribute('data-delta'));
+            const min = Number(target.min) || 1;
+            const max = Number(target.max) || 999;
+            const next = Math.min(max, Math.max(min, (Number(target.value) || 0) + delta));
+            target.value = next;
+            syncInputs();
+          });
+        });
+
+        // Reset gauge button
+        document.getElementById('btn-reset-gauge').addEventListener('click', () => {
+          inpS1Sts.value = DEFAULTS.s1Sts;
+          inpS1Rows.value = DEFAULTS.s1Rows;
+          inpS2Sts.value = DEFAULTS.s2Sts;
+          inpS2Rows.value = DEFAULTS.s2Rows;
+          syncInputs();
+          showToast('Reset to baseline swatch gauge.');
+        });
+
+        // Row counter buttons
+        document.querySelectorAll('.counter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-counter');
+            const delta = Number(btn.getAttribute('data-delta'));
+            if (delta === 0) {
+              state.counters[key] = 0;
+            } else {
+              state.counters[key] = Math.max(0, (state.counters[key] || 0) + delta);
+            }
+            saveState();
+            updateCountersUI();
+          });
+        });
+
+        // Restore checkboxes & attach listeners
+        document.querySelectorAll('.step-checkbox').forEach((box) => {
+          box.checked = Boolean(state.checked[box.id]);
+          box.addEventListener('change', () => {
+            state.checked[box.id] = box.checked;
+            saveState();
+            updateProgressUI();
+          });
+        });
+
+        // Theme toggle
+        document.getElementById('btn-theme').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme(state.theme);
+          saveState();
+        });
+
+        // Copy Markdown button
+        document.getElementById('btn-copy-md').addEventListener('click', () => {
+          copyTextToClipboard(generateMarkdown());
+        });
+
+        // Download self-contained HTML file
+        document.getElementById('btn-download-html').addEventListener('click', () => {
+          const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'sleeveless-wrap-top-calculator.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Downloaded sleeveless-wrap-top-calculator.html');
+        });
+
+        // Initial calculation & progress render
+        recalculate(false);
+        updateProgressUI();
+      });
+    })();
+  </script>
+</body>
+</html>
